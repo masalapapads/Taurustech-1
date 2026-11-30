@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Taurus Tech</title>
 <meta name="description" content="Taurus Tech delivers IT, AI and cloud projects, advises on India capability hub (GCC) setup and go-to-market strategy, and places vetted talent.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -345,21 +345,21 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
 <body>
 <header class="top" id="top">
   <nav class="nav" aria-label="Main">
-    <a class="brand" href="#home" aria-label="Taurus Tech home">
+    <a class="brand" href="/" aria-label="Taurus Tech home">
       <span class="brand-mark">T</span>
       <span class="brand-name">TAURUS TECH</span>
     </a>
     <ul class="navlinks" id="navlinks">
-      <li><a href="#home" data-nav="home">Home</a></li>
-      <li><a href="#services" data-nav="services">Services</a></li>
-      <li><a href="#industries" data-nav="industries">Industries</a></li>
-      <li><a href="#why" data-nav="why">Why Us</a></li>
-      <li><a href="#insights" data-nav="insights">Insights</a></li>
-      <li><a href="#method" data-nav="method">Process</a></li>
-      <li class="m-cta"><a href="#contact">Book a Strategy Call ↗</a></li>
+      <li><a href="/" data-nav="home">Home</a></li>
+      <li><a href="/services" data-nav="services">Services</a></li>
+      <li><a href="/industries" data-nav="industries">Industries</a></li>
+      <li><a href="/why-us" data-nav="why">Why Us</a></li>
+      <li><a href="/insights" data-nav="insights">Insights</a></li>
+      <li><a href="/process" data-nav="method">Process</a></li>
+      <li class="m-cta"><a href="/contact">Book a Strategy Call ↗</a></li>
     </ul>
     <div class="nav-right">
-      <a class="btn btn-ink nav-cta" href="#contact">Book a Strategy Call ↗</a>
+      <a class="btn btn-ink nav-cta" href="/contact">Book a Strategy Call ↗</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span></button>
     </div>
   </nav>
@@ -389,7 +389,7 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
             <span class="kicker">Insights</span>
             <h2 class="h2">Our Latest Insights</h2>
           </div>
-          <a class="link" href="#insights">View all insights →</a>
+          <a class="link" href="/insights">View all insights →</a>
         </div>
         <ul class="insight-cards" id="homeInsights"></ul>
       </div>
@@ -521,7 +521,7 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
           </ol>
           <div class="accel-foot">
             <p>Timing depends on the operating model you choose: employer of record, build-operate-transfer or a wholly owned subsidiary. Legal and tax steps are confirmed with a practising chartered accountant or company secretary in India.</p>
-            <a class="btn btn-gold" href="#contact">Discuss your GCC →</a>
+            <a class="btn btn-gold" href="/contact">Discuss your GCC →</a>
           </div>
         </div>
       </div>
@@ -810,16 +810,32 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
   var contactCanvas = document.getElementById('contactCanvas');
   if (contactCanvas) particleField(contactCanvas, { count: 22, link: 100, dot: 'rgba(224,190,82,0.5)', line: 'rgba(224,190,82,0.2)' });
 
-  /* Hash router */
-  var ROUTES = ['home', 'services', 'industries', 'why', 'insights', 'method', 'contact'];
+  /* Path router: clean URLs like /services; vercel.json serves index.html for each path */
+  var PATHS = { home: '/', services: '/services', industries: '/industries', why: '/why-us', insights: '/insights', method: '/process', contact: '/contact' };
+  var TITLES = { home: 'Taurus Tech', services: 'Services', industries: 'Industries', why: 'Why Us', insights: 'Insights', method: 'Process', contact: 'Contact' };
   var pages = document.querySelectorAll('.page');
   var navLinks = document.querySelectorAll('.navlinks a[data-nav]');
-  function route(){
-    var h = window.location.hash.replace('#', '');
-    return ROUTES.indexOf(h) !== -1 ? h : 'home';
+  function routeFor(path){
+    path = path.replace(/\/+$/, '') || '/';
+    for (var k in PATHS) if (PATHS[k] === path) return k;
+    return null;
   }
+  /* Old links such as /#services still work, and are rewritten to the clean path */
+  var oldHash = window.location.hash.replace('#', '');
+  if (PATHS[oldHash]) history.replaceState(null, '', PATHS[oldHash]);
+  function route(){ return routeFor(window.location.pathname) || 'home'; }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href^="/"]');
+    if (!a || a.target || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var r = routeFor(a.getAttribute('href'));
+    if (!r) return;
+    e.preventDefault();
+    if (window.location.pathname !== PATHS[r]) history.pushState(null, '', PATHS[r]);
+    render();
+  });
   function render(){
     var r = route();
+    document.title = r === 'home' ? TITLES.home : TITLES[r] + ' · Taurus Tech';
     pages.forEach(function(p){ p.classList.toggle('active', p.id === 'page-' + r); });
     navLinks.forEach(function(a){
       var on = a.getAttribute('data-nav') === r;
@@ -829,7 +845,7 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
     window.scrollTo(0, 0);
     requestAnimationFrame(function(){ canvasResizers.forEach(function(fn){ fn(); }); });
   }
-  window.addEventListener('hashchange', render);
+  window.addEventListener('popstate', render);
   render();
 
   /* Services accordion */
@@ -939,7 +955,7 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
     var li = mk('li');
     li.appendChild(mk('span', 'd', a.tag + ' · ' + a.date));
     var lk = mk('a', 'card-link');
-    lk.href = '#insights';
+    lk.href = '/insights';
     lk.appendChild(mk('span', 't', a.q));
     lk.appendChild(mk('span', 's', a.summary));
     lk.appendChild(mk('span', 'go', 'Read more →'));
@@ -1077,10 +1093,10 @@ footer.foot{background:#0A1428;color:var(--navy-soft);padding:26px 0}
       return wrap(s);
     }
     var SLIDES = [
-      { tab: 'Project Delivery', kick: 'Spotlight · Service 01', h: 'Forward-deployed engineering', p: 'We embed with your team, build the solution, and stay until it works in production.', cta: ['Explore our services →', '#services'], art: artDelivery },
-      { tab: 'GCC Accelerator', kick: 'Spotlight · Service 02', h: 'End-to-End GCC Accelerator', p: 'From the first feasibility question to a center that is running and scaling in India: strategy, location, entity, infrastructure, talent and operations.', cta: ['Explore our services →', '#services'], alt: ['Read our GCC insights →', '#insights'], art: artGCC },
-      { tab: 'GTM Strategy', kick: 'Spotlight · Service 03', h: 'Go-to-market advisory', p: 'Launch-ready go-to-market plans: positioning, pricing, channel and sequencing, backed by structured research.', cta: ['Explore our services →', '#services'], art: artGTM },
-      { tab: 'Staff Augmentation', kick: 'Spotlight · Service 04', h: 'Capacity and upskilling', p: 'Vetted talent placed into client teams on a contract basis, plus direct training on agentic workflows and tooling.', cta: ['Explore our services →', '#services'], art: artStaff }
+      { tab: 'Project Delivery', kick: 'Spotlight · Service 01', h: 'Forward-deployed engineering', p: 'We embed with your team, build the solution, and stay until it works in production.', cta: ['Explore our services →', '/services'], art: artDelivery },
+      { tab: 'GCC Accelerator', kick: 'Spotlight · Service 02', h: 'End-to-End GCC Accelerator', p: 'From the first feasibility question to a center that is running and scaling in India: strategy, location, entity, infrastructure, talent and operations.', cta: ['Explore our services →', '/services'], alt: ['Read our GCC insights →', '/insights'], art: artGCC },
+      { tab: 'GTM Strategy', kick: 'Spotlight · Service 03', h: 'Go-to-market advisory', p: 'Launch-ready go-to-market plans: positioning, pricing, channel and sequencing, backed by structured research.', cta: ['Explore our services →', '/services'], art: artGTM },
+      { tab: 'Staff Augmentation', kick: 'Spotlight · Service 04', h: 'Capacity and upskilling', p: 'Vetted talent placed into client teams on a contract basis, plus direct training on agentic workflows and tooling.', cta: ['Explore our services →', '/services'], art: artStaff }
     ];
     var box = document.getElementById('spotSlides'), tabs = document.getElementById('spotTabs');
     var cur = 0, paused = false;

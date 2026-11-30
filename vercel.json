@@ -1,0 +1,6 @@
+{
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/(services|industries|why-us|insights|process|contact)", "destination": "/index.html" }
+  ]
+}

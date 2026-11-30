@@ -8,12 +8,14 @@ A static site with no build step and no dependencies:
 | ------------- | ----------------------------------------- |
 | `index.html`  | The whole site: markup, styles and script |
 | `favicon.svg` | Browser tab icon                          |
+| `vercel.json` | Serves `index.html` for `/services`, `/process` and the other page paths |
 
 ## Run locally
 
 ```sh
 python3 -m http.server 8000
 # open http://localhost:8000
+# a local server only knows `/`: reloading on /services there gives a 404 (Vercel handles it via vercel.json)
 ```
 
 ## Deploy
