@@ -6,9 +6,7 @@ A static site with no build step and no dependencies:
 
 | File          | Purpose                                   |
 | ------------- | ----------------------------------------- |
-| `index.html`  | Page markup and content                   |
-| `styles.css`  | All styles, including responsive layouts  |
-| `main.js`     | Hero scene, picker, flight, FAQ, form     |
+| `index.html`  | The whole site: markup, styles and script |
 | `favicon.svg` | Browser tab icon                          |
 
 ## Run locally
